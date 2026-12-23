@@ -29,5 +29,15 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    container_name: minicrm-frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
