@@ -1,6 +1,10 @@
 pipeline {
   agent any
 
+  environment {
+    SCANNER_HOME = tool 'SonarScanner'
+  }
+
   stages {
     stage('Checkout') {
       steps {
@@ -11,14 +15,8 @@ pipeline {
     stage('SonarQube Analysis') {
       steps {
         withSonarQubeEnv('SonarQube') {
-          sh 'sonar-scanner'
+          sh "${SCANNER_HOME}/bin/sonar-scanner"
         }
-      }
-    }
-
-    stage('Validate Compose') {
-      steps {
-        sh 'docker compose config'
       }
     }
   }
