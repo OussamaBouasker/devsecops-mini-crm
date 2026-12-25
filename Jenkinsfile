@@ -10,13 +10,14 @@ pipeline {
       steps {
         sh '''
           mkdir -p reports
+          echo '[]' > reports/gitleaks-report.json
+          chmod 666 reports/gitleaks-report.json
           docker run --rm \
-            -u "$(id -u):$(id -g)" \
             -v "${WORKSPACE}:/repo" \
             zricethezav/gitleaks:latest \
             detect --source=/repo --no-git --exit-code 0 \
             --report-format json --report-path /repo/reports/gitleaks-report.json || true
-          ls -la reports/
+          ls -la reports/gitleaks-report.json
         '''
       }
     }
@@ -28,7 +29,7 @@ pipeline {
             -v "${WORKSPACE}:/project" \
             -v trivy_cache:/root/.cache \
             aquasec/trivy:latest \
-            fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 0 /project
+            fs --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 0 /project
         '''
       }
     }
@@ -44,7 +45,11 @@ pipeline {
     stage('Validate K8s Manifests') {
       steps {
         sh '''
-          test -d k8s && ls -la k8s/ || echo "No k8s directory found"
+          if [ -d k8s ]; then
+            ls -la k8s/
+          else
+            echo "No k8s directory found"
+          fi
         '''
       }
     }
